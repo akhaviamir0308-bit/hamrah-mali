@@ -98,6 +98,7 @@ dialog.wide{width:min(94vw,40rem);max-height:90vh;overflow:auto}
   flex-shrink:0;
 }
 .icon-btn:hover{opacity:.9}
+.header-settings-mobile{display:inline-flex}
 
 /* دسکتاپ: لینک‌های متنی ساده — نه دکمه‌های شلوغ */
 .nav-desktop{
@@ -174,6 +175,7 @@ dialog.wide{width:min(94vw,40rem);max-height:90vh;overflow:auto}
 @media(min-width:768px){
   .nav-desktop{display:flex}
   .nav-bottom,.fab{display:none!important}
+  .header-settings-mobile{display:none!important}
   body{padding-bottom:2rem}
   .header-end{margin-inline-start:0}
   .header-inner{gap:1rem}

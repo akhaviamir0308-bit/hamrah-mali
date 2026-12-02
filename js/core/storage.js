@@ -3,7 +3,7 @@ const KEY = 'hamrah-mali:v1';
 let mem = null;
 
 const DEFAULT = () => ({
-  schemaVersion: 5,
+  schemaVersion: 6,
   settings:{currency:'تومان',dateFormat:'Jalali',initialBalance:0,theme:'system',lastBackupAt:'',pinHash:'',pinEnabled:false,autoLockMin:0},
   categories:[
     ...['خوراک','مسکن','حمل‌ونقل','قبوض','سلامت','تفریح','آموزش','سایر'].map((n,i)=>({id:'e'+i,name:n,type:'expense',isActive:true,isCustom:false})),
@@ -14,7 +14,10 @@ const DEFAULT = () => ({
   achievements:{patternFinder:false,unlocked:{}},
   sinkingFunds:[],
   periodicExpenses:[],
-  monthOpeningBalances:{}
+  monthOpeningBalances:{},
+  people:[],
+  personLoans:[],
+  groupEvents:[]
 });
 
 function normAch(a){
@@ -126,7 +129,7 @@ function load(){
       if(!Array.isArray(edu.readGuides)) edu.readGuides = [];
       if(!Array.isArray(edu.guideChapters)) edu.guideChapters = [];
       const data = {
-        schemaVersion: 5,
+        schemaVersion: 6,
         settings: Object.assign(base.settings, d.settings||{}),
         categories: Array.isArray(d.categories) && d.categories.length ? d.categories : base.categories,
         incomes: Array.isArray(d.incomes) ? d.incomes : [],
@@ -139,7 +142,10 @@ function load(){
         achievements: normAch(d.achievements),
         sinkingFunds: normalizeSinkingFunds(d.sinkingFunds),
         periodicExpenses: normalizePeriodicExpenses(d.periodicExpenses),
-        monthOpeningBalances: (d.monthOpeningBalances && typeof d.monthOpeningBalances==='object') ? d.monthOpeningBalances : {}
+        monthOpeningBalances: (d.monthOpeningBalances && typeof d.monthOpeningBalances==='object') ? d.monthOpeningBalances : {},
+        people: typeof normalizePeople === 'function' ? normalizePeople(d.people) : (Array.isArray(d.people) ? d.people : []),
+        personLoans: typeof normalizePersonLoans === 'function' ? normalizePersonLoans(d.personLoans) : (Array.isArray(d.personLoans) ? d.personLoans : []),
+        groupEvents: typeof normalizeGroupEvents === 'function' ? normalizeGroupEvents(d.groupEvents) : (Array.isArray(d.groupEvents) ? d.groupEvents : [])
       };
       return reconcileLinks(data);
     }

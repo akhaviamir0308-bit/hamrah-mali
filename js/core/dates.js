@@ -98,33 +98,22 @@ function jalaliMonthLength(jy, jm){
  * opts.optional: اگر true، تیک «بدون تاریخ» و امکان خالی گذاشتن
  * opts.hint: متن راهنما
  */
-/** ارقام فارسی بدون جداکننده هزارگان (برای سال/روز در select) */
-function faDigits(n){
-  return String(Math.round(Number(n)||0)).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
-}
-
 function jalaliDateField(iso, opts){
   opts = opts || {};
   const optional = !!opts.optional;
   const hasDate = !optional || (iso && iso.length >= 8);
   const [jy, jm, jd] = isoToJalaliParts(hasDate ? iso : todayISO());
-  const [todayJy] = isoToJalaliParts(todayISO());
-  // حداکثر ۲ سال قبل تا ۱۵ سال بعد (برای موعد اهداف آینده)
-  let yMin = todayJy - 2;
-  let yMax = todayJy + 15;
-  if(jy < yMin) yMin = jy; // تاریخ ذخیره‌شده قدیمی‌تر همچنان قابل نمایش/ویرایش
-  if(jy > yMax) yMax = jy;
   const years = [];
-  for(let y = yMax; y >= yMin; y--) years.push(y);
+  for(let y = jy + 2; y >= jy - 15; y--) years.push(y);
   const dayMax = jalaliMonthLength(jy, jm);
   const days = [];
   for(let d = 1; d <= 31; d++) days.push(d);
   const disabled = optional && !hasDate;
   return `${optional?`<label class="flex items-center gap-2 text-sm mb-2"><input type="checkbox" name="j_no_date" ${hasDate?'':'checked'} data-jdate-optional> بدون تاریخ مشخص</label>`:''}
   <div class="flex gap-2 flex-wrap" data-jdate-wrap ${disabled?'style="opacity:.45;pointer-events:none"':''}>
-    <select class="inp" name="j_day" style="flex:1;min-width:4.5rem" aria-label="روز" ${disabled?'disabled':''}>${days.map(d=>`<option value="${d}" ${d===jd?'selected':''} ${d>dayMax?'disabled':''}>${faDigits(d)}</option>`).join('')}</select>
+    <select class="inp" name="j_day" style="flex:1;min-width:4.5rem" aria-label="روز" ${disabled?'disabled':''}>${days.map(d=>`<option value="${d}" ${d===jd?'selected':''} ${d>dayMax?'disabled':''}>${fa(d)}</option>`).join('')}</select>
     <select class="inp" name="j_month" style="flex:1.4;min-width:7rem" aria-label="ماه" ${disabled?'disabled':''}>${J_MONTHS.map((n,i)=>`<option value="${i+1}" ${i+1===jm?'selected':''}>${n}</option>`).join('')}</select>
-    <select class="inp" name="j_year" style="flex:1;min-width:5rem" aria-label="سال" ${disabled?'disabled':''}>${years.map(y=>`<option value="${y}" ${y===jy?'selected':''}>${faDigits(y)}</option>`).join('')}</select>
+    <select class="inp" name="j_year" style="flex:1;min-width:5rem" aria-label="سال" ${disabled?'disabled':''}>${years.map(y=>`<option value="${y}" ${y===jy?'selected':''}>${fa(y)}</option>`).join('')}</select>
   </div>
   <p class="muted text-xs mt-1">${opts.hint || 'می‌توانید تاریخ روزهای قبل را برای تراکنش فراموش‌شده انتخاب کنید.'}</p>`;
 }

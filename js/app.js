@@ -1144,7 +1144,9 @@ function updateBottomNav(){
   const page = raw.startsWith('lesson') ? 'education' : raw;
   // موبایل: نگاشت صفحات فرعی به یکی از ۵ تب
   let bottomKey = page;
-  if(['tools','funds','reports','guide','education','help','home'].includes(page))
+  if(page.startsWith('persons') || page.startsWith('loan-') || page.startsWith('person-') || page.startsWith('event-'))
+    bottomKey = 'tools';
+  if(['tools','funds','reports','guide','education','help','home','persons'].includes(page.split('?')[0]) || page.startsWith('loan-') || page.startsWith('person-') || page.startsWith('event-'))
     bottomKey = (page === 'home') ? 'dashboard' : (page === 'settings' ? 'settings' : 'tools');
   if(page === 'settings') bottomKey = 'settings';
   document.querySelectorAll('#bottomNav a').forEach(a => {
@@ -1155,7 +1157,7 @@ function updateBottomNav(){
     a.classList.toggle('on', a.dataset.nav === page);
   });
   const moreBtn = document.getElementById('navMoreBtn');
-  if(moreBtn) moreBtn.classList.toggle('on', ['tools','guide','education','help','settings'].includes(page));
+  if(moreBtn) moreBtn.classList.toggle('on', ['tools','guide','education','help','settings','persons'].includes(page.split('?')[0]) || page.startsWith('persons') || page.startsWith('loan-') || page.startsWith('person-') || page.startsWith('event-'));
 }
 
 function closeNavMore(){
@@ -2040,6 +2042,7 @@ document.addEventListener('click', e => {
 
   const b = e.target.closest('[data-act]'); if(!b) return;
   const a = b.dataset.act;
+  if(typeof handlePersonsAct === 'function' && handlePersonsAct(a, b)) return;
   if(a==='edit-tx' && e.target.closest('[data-no-row-edit]')) return;
   if(a==='tx'){ closeFab(); txDialog(b.dataset.kind); }
   else if(a==='edit-tx'){
@@ -2348,7 +2351,8 @@ function render(){
     });
     return;
   }
-  if(hash==='#funds') renderFunds();
+  if(typeof tryRenderPersons === 'function' && tryRenderPersons(hash)){ /* persons pages */ }
+  else if(hash==='#funds') renderFunds();
   else if(hash==='#periodic') renderPeriodic();
   else if(hash==='#tools') renderToolsHub();
   else if(hash==='#guide') renderGuideBook();
